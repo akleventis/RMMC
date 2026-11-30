@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
-import { addDoc, deleteDoc, setDoc, updateDoc } from 'firebase/firestore'
-import { attempt, col, getSetting, listOrdered, ref, swapOrder } from '../../lib/firebase'
+import { addDoc, deleteDoc, updateDoc } from 'firebase/firestore'
+import { attempt, col, listOrdered, ref, swapOrder } from '../../lib/firebase'
 import StatusMsg from '../../components/StatusMsg'
 import YearTabs from '../../components/YearTabs'
 
@@ -10,22 +10,17 @@ const years = [thisYear, thisYear + 1]
 export default function AdminSchedule() {
   const [year, setYear] = useState(thisYear)
   const [rows, setRows] = useState([])
-  const [title, setTitle] = useState('')
   const [status, setStatus] = useState(null)
   const [tick, setTick] = useState(0)
   const saveTimers = useRef({})
-  const titleTimer = useRef(null)
   const flashTimer = useRef(null)
 
   const refresh = () => setTick((t) => t + 1)
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([getSetting(`schedule_title_${year}`), listOrdered('schedule')]).then(([t, s]) => {
-      if (!cancelled) {
-        setTitle(t ?? '')
-        setRows(s.filter((r) => r.year === year))
-      }
+    listOrdered('schedule').then((s) => {
+      if (!cancelled) setRows(s.filter((r) => r.year === year))
     }, () => {})
     return () => { cancelled = true }
   }, [tick, year])
@@ -34,17 +29,6 @@ export default function AdminSchedule() {
     clearTimeout(flashTimer.current)
     setStatus({ type, text })
     flashTimer.current = setTimeout(() => setStatus(null), 5000)
-  }
-
-  function handleTitleChange(value) {
-    setTitle(value)
-    const key = `schedule_title_${year}`
-    clearTimeout(titleTimer.current)
-    titleTimer.current = setTimeout(async () => {
-      const error = await attempt(setDoc(ref('settings', key), { value }))
-      if (error) flash('error', 'Error saving title — try again.')
-      else flash('success', 'Saved!')
-    }, 800)
   }
 
   function handleChange(id, field, value) {
@@ -99,13 +83,6 @@ export default function AdminSchedule() {
       <p className="font-sans text-sm text-muted mb-4">Click any field to edit. Changes save automatically.</p>
 
       <YearTabs years={years} value={year} onChange={setYear} />
-
-      <div className="mb-6">
-        <label className="block font-sans text-xs text-muted mb-1">Page Title</label>
-        <input value={title} onChange={(e) => handleTitleChange(e.target.value)}
-          placeholder={`${year} Tournament Schedule`}
-          className="w-full border border-gray-200 rounded-lg px-3 py-2.5 font-sans text-base focus:outline-none focus:border-green" />
-      </div>
 
       <StatusMsg msg={status} />
 

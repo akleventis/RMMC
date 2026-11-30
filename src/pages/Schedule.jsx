@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getSetting, listOrdered } from '../lib/firebase'
+import { listOrdered } from '../lib/firebase'
 import ScheduleTable from '../components/ScheduleTable'
 import YearTabs from '../components/YearTabs'
 
@@ -9,15 +9,11 @@ const years = [thisYear, thisYear + 1]
 export default function Schedule() {
   const [year, setYear] = useState(thisYear)
   const [rows, setRows] = useState([])
-  const [titles, setTitles] = useState({})
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.all([listOrdered('schedule'), ...years.map((y) => getSetting(`schedule_title_${y}`))])
-      .then(([s, ...t]) => {
-        setRows(s)
-        setTitles(Object.fromEntries(years.map((y, i) => [y, t[i]])))
-      })
+    listOrdered('schedule')
+      .then(setRows, () => {})
       .finally(() => setLoading(false))
   }, [])
 
@@ -27,7 +23,7 @@ export default function Schedule() {
     <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
       <div className="mb-8">
         <h1 className="font-serif text-3xl sm:text-5xl text-green tracking-tight leading-tight mb-3">
-          {loading ? '' : titles[year] || `${year} Tournament Schedule`}
+          Tournament Schedule
         </h1>
         <div className="h-[3px] w-14 bg-gold rounded-full" />
       </div>

@@ -29,7 +29,7 @@ The Firebase project is shared with other apps, so all data sits under `sites/rm
 | `announcements` | `body`, `display_order` | Plain text; double newlines render as paragraph breaks |
 | `schedule` | `event_date`, `event_name`, `display_order`, `completed`, `year` | `event_date` free-form (e.g. "Jan 10"); `completed` renders dimmed + strikethrough; `year` (number) picks the tab |
 | `links` | `label`, `url`, `display_order` | Standings page buttons (usually Google Sheets) |
-| `settings/{key}` | `value` | Keys: `announcements_title`, `schedule_title_{year}`; written with `setDoc` (upsert) |
+| `settings/{key}` | `value` | Key: `announcements_title`; written with `setDoc` (upsert) |
 | `admins/{uid}` | `email` | Write allowlist; unreadable from the client |
 
 `firestore.rules`: public read, writes only for uids in `admins`. Firebase allows self-signup with the web key, so never loosen rules to `request.auth != null`.
@@ -42,7 +42,7 @@ Firebase email/password auth. No sign-up flow in the app: admins are added in th
 | Route | Component | Data |
 |---|---|---|
 | `/` | `Home` | `settings[announcements_title]`, `announcements` |
-| `/schedule` | `Schedule` | `settings[schedule_title_{year}]`, `schedule`; year tabs (current + next, next only once it has rows) |
+| `/schedule` | `Schedule` | `schedule`; heading fixed to "Tournament Schedule", year tabs (current + next, next only once it has rows) |
 | `/standings` | `Standings` | `links` |
 
 All public routes render inside `PublicLayout` in `App.jsx`, which wraps children with `<SiteNav />`.

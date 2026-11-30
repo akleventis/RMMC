@@ -46,7 +46,7 @@ Firestore. The Firebase project is shared, so everything lives under the `sites/
 
 **`sites/rmmc/links`** (standings page): `label`, `url` (Google Sheets URL), `display_order`
 
-**`sites/rmmc/settings/{key}`**: `value`. Keys: `announcements_title`, `schedule_title_{year}` (falls back to "{year} Tournament Schedule").
+**`sites/rmmc/settings/{key}`**: `value`. Key: `announcements_title`.
 
 **`sites/rmmc/admins/{uid}`**: `email`. Allowlist of users who can write. Not readable or writable from the browser.
 
