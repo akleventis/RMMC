@@ -27,7 +27,7 @@ Secrets: 1Password, **Dev** vault, item **`rmmc`**. Variables are listed in `.en
 | Route | Description |
 |---|---|
 | `/` | Announcements |
-| `/schedule` | Tournament schedule |
+| `/schedule` | Tournament schedule, tabbed by year |
 | `/standings` | Google Sheets standings links |
 | `/admin/login` | Admin login |
 | `/admin/announcements` | Manage announcements |
@@ -42,11 +42,11 @@ Firestore. The Firebase project is shared, so everything lives under the `sites/
 
 **`sites/rmmc/announcements`**: `body` (text, supports newlines), `display_order` (number)
 
-**`sites/rmmc/schedule`**: `event_date` (free text, e.g. "Jan 10"), `event_name`, `display_order`, `completed` (bool, dimmed + strikethrough on public page)
+**`sites/rmmc/schedule`**: `event_date` (free text, e.g. "Jan 10"), `event_name`, `display_order`, `completed` (bool, dimmed + strikethrough on public page), `year` (number; one tab per year, current year + next)
 
 **`sites/rmmc/links`** (standings page): `label`, `url` (Google Sheets URL), `display_order`
 
-**`sites/rmmc/settings/{key}`**: `value`. Keys: `announcements_title`, `schedule_title`.
+**`sites/rmmc/settings/{key}`**: `value`. Keys: `announcements_title`, `schedule_title_{year}` (falls back to "{year} Tournament Schedule").
 
 **`sites/rmmc/admins/{uid}`**: `email`. Allowlist of users who can write. Not readable or writable from the browser.
 
