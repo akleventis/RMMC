@@ -42,7 +42,7 @@ Firebase email/password auth. No sign-up flow in the app: admins are added in th
 | Route | Component | Data |
 |---|---|---|
 | `/` | `Home` | `settings[announcements_title]`, `announcements` |
-| `/schedule` | `Schedule` | `schedule`; heading fixed to "Tournament Schedule", year tabs (current + next) |
+| `/schedule` | `Schedule` | `schedule`; heading fixed to "Tournament Schedule", year tabs (current + next, `src/lib/years.js`; defaults to next year from Dec 13) |
 | `/standings` | `Standings` | `links` |
 
 All public routes render inside `PublicLayout` in `App.jsx`, which wraps children with `<SiteNav />`.

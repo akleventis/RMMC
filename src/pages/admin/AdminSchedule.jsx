@@ -1,14 +1,12 @@
 import { useEffect, useState, useRef } from 'react'
 import { addDoc, deleteDoc, updateDoc } from 'firebase/firestore'
 import { attempt, col, listOrdered, ref, swapOrder } from '../../lib/firebase'
+import { defaultYear, scheduleYears } from '../../lib/years'
 import StatusMsg from '../../components/StatusMsg'
 import YearTabs from '../../components/YearTabs'
 
-const thisYear = new Date().getFullYear()
-const years = [thisYear, thisYear + 1]
-
 export default function AdminSchedule() {
-  const [year, setYear] = useState(thisYear)
+  const [year, setYear] = useState(defaultYear)
   const [rows, setRows] = useState([])
   const [status, setStatus] = useState(null)
   const [tick, setTick] = useState(0)
@@ -82,7 +80,7 @@ export default function AdminSchedule() {
       </h2>
       <p className="font-sans text-sm text-muted mb-4">Click any field to edit. Changes save automatically.</p>
 
-      <YearTabs years={years} value={year} onChange={setYear} />
+      <YearTabs years={scheduleYears} value={year} onChange={setYear} />
 
       <StatusMsg msg={status} />
 

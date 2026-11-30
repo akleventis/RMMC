@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import { listOrdered } from '../lib/firebase'
+import { defaultYear, scheduleYears } from '../lib/years'
 import ScheduleTable from '../components/ScheduleTable'
 import YearTabs from '../components/YearTabs'
 
-const thisYear = new Date().getFullYear()
-const years = [thisYear, thisYear + 1]
-
 export default function Schedule() {
-  const [year, setYear] = useState(thisYear)
+  const [year, setYear] = useState(defaultYear)
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -27,7 +25,7 @@ export default function Schedule() {
         </h1>
         <div className="h-[3px] w-14 bg-gold rounded-full" />
       </div>
-      <YearTabs years={years} value={year} onChange={setYear} />
+      <YearTabs years={scheduleYears} value={year} onChange={setYear} />
       {loading ? (
         <div className="flex flex-col gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
