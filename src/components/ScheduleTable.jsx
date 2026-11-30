@@ -3,7 +3,7 @@ export default function ScheduleTable({ rows }) {
     <ul className="glass rounded-3xl overflow-hidden divide-y divide-black/[0.06]">
       {rows.map((row) => (
         <li key={row.id} className="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 min-h-[64px]">
-          <span className={`w-[4.75rem] sm:w-32 shrink-0 font-semibold tabular-nums ${row.completed ? 'text-ink/45' : 'text-green'}`}>
+          <span className={`w-[5.75rem] sm:w-32 shrink-0 whitespace-nowrap font-semibold tabular-nums ${row.completed ? 'text-ink/45' : 'text-green'}`}>
             {row.event_date}
           </span>
           <span className={`flex-1 ${row.completed ? 'text-ink/45 line-through' : 'text-ink'}`}>
