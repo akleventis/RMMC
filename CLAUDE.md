@@ -89,8 +89,6 @@ src/
   App.jsx                    # Route tree + PublicLayout
   index.css                  # Tailwind @import + @theme tokens + base styles
   main.jsx                   # React root
-scripts/
-  migrate-from-supabase.mjs  # one-time Supabase → Firestore copy (delete with the Supabase project)
 firestore.rules              # Firestore security rules (deploy: npx firebase-tools deploy --only firestore:rules)
 ```
 

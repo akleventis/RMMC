@@ -64,19 +64,6 @@ Adding an admin:
 
 Firebase lets anyone with the web API key sign up, so the `admins` allowlist is what blocks strangers. Turning off sign-up (Authentication → Settings → User actions → Enable create) is extra protection.
 
-## Migrating from Supabase
-
-One-time copy, kept until the Supabase project is deleted. Needs the Firebase service account key in 1Password (Dev → `rmmc firebase service account`) and admin users already created in Firebase Auth:
-
-```bash
-SUPABASE_URL=$(op read op://Dev/rmmc/VITE_SUPABASE_URL) \
-SUPABASE_KEY=$(op read op://Dev/rmmc/VITE_SUPABASE_ANON_KEY) \
-FIREBASE_SERVICE_ACCOUNT=$(op document get "rmmc firebase service account" --vault Dev) \
-node scripts/migrate-from-supabase.mjs admin1@example.com admin2@example.com
-```
-
-Re-running overwrites the same docs, so it's safe to repeat.
-
 ## Environment variables
 
 | variable | value |
