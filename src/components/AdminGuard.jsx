@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '../lib/firebase'
 
 export default function AdminGuard({ children }) {
-  const [session, setSession] = useState(undefined)
+  const [user, setUser] = useState(undefined)
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: listener } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
-    return () => listener.subscription.unsubscribe()
-  }, [])
+  useEffect(() => onAuthStateChanged(auth, setUser), [])
 
-  if (session === undefined) {
+  if (user === undefined) {
     return <div className="min-h-screen flex items-center justify-center text-muted font-sans">Loading…</div>
   }
 
-  return session ? children : <Navigate to="/admin/login" replace />
+  return user ? children : <Navigate to="/admin/login" replace />
 }

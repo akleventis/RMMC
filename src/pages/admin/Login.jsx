@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { supabase } from '../../lib/supabase'
+import { signInWithEmailAndPassword } from 'firebase/auth'
+import { attempt, auth } from '../../lib/firebase'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -11,8 +12,8 @@ export default function Login() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate('/admin/announcements', { replace: true })
+    auth.authStateReady().then(() => {
+      if (auth.currentUser) navigate('/admin/announcements', { replace: true })
     })
   }, [navigate])
 
@@ -20,7 +21,7 @@ export default function Login() {
     e.preventDefault()
     setError(null)
     setLoading(true)
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password })
+    const err = await attempt(signInWithEmailAndPassword(auth, email, password))
     setLoading(false)
     if (err) {
       setError('Invalid email or password. Please try again.')

@@ -9,7 +9,7 @@ Club website for Rancho Maria Men's Club. Public-facing pages for announcements,
 ```bash
 mise install                    # Node 24 (pinned in mise.toml)
 mise run setup                  # secret-scanning hook + npm ci
-op inject -i .env.tpl -o .env   # Supabase URL + anon key from 1Password
+op inject -i .env.tpl -o .env   # Firebase web config from 1Password
 mise run dev
 ```
 
@@ -19,8 +19,8 @@ Secrets: 1Password, **Dev** vault, item **`rmmc`**. Variables are listed in `.en
 
 - **React 19** + **Vite** — SPA, builds to `dist/`
 - **Tailwind CSS v4**
-- **Supabase** — Postgres database + email/password auth
-- **Netlify** — hosting, auto-deploys on push to `main`; scheduled function keeps Supabase awake
+- **Firebase** (project `super-tooper`, Spark plan) — Firestore + email/password auth
+- **Netlify** — hosting, auto-deploys on push to `main`
 
 ## Routes
 
@@ -38,99 +38,39 @@ All unknown routes redirect to `/`.
 
 ## Database
 
-Five tables in Supabase Postgres.
+Firestore. The Firebase project is shared, so everything lives under the `sites/rmmc` document. Doc IDs are auto-generated (migrated rows keep their Supabase uuid).
 
-**`announcements`**
-| column | type | notes |
-|---|---|---|
-| `id` | uuid | primary key |
-| `body` | text | announcement text, supports newlines |
-| `display_order` | integer | controls sort order on public page |
+**`sites/rmmc/announcements`**: `body` (text, supports newlines), `display_order` (number)
 
-**`schedule`**
-| column | type | notes |
-|---|---|---|
-| `id` | uuid | primary key |
-| `event_date` | text | free-text date string (e.g. "Jan 10") |
-| `event_name` | text | |
-| `display_order` | integer | controls sort order |
-| `completed` | boolean | renders dimmed with strikethrough on public page |
+**`sites/rmmc/schedule`**: `event_date` (free text, e.g. "Jan 10"), `event_name`, `display_order`, `completed` (bool, dimmed + strikethrough on public page)
 
-**`links`** (standings page)
-| column | type | notes |
-|---|---|---|
-| `id` | uuid | primary key |
-| `label` | text | button label shown on public page |
-| `url` | text | Google Sheets URL |
-| `display_order` | integer | controls sort order |
+**`sites/rmmc/links`** (standings page): `label`, `url` (Google Sheets URL), `display_order`
 
-**`settings`**
-| column | type | notes |
-|---|---|---|
-| `key` | text | primary key |
-| `value` | text | |
+**`sites/rmmc/settings/{key}`**: `value`. Keys: `announcements_title`, `schedule_title`.
 
-Currently used keys: `announcements_title` (heading on the announcements page) and `schedule_title` (heading on the schedule page).
+**`sites/rmmc/admins/{uid}`**: `email`. Allowlist of users who can write. Not readable or writable from the browser.
 
-**`keep_alive`** (not used by the site — see [Supabase keep-alive](#supabase-keep-alive))
-| column | type | notes |
-|---|---|---|
-| `id` | integer | primary key, always `1` (single row) |
-| `pinged_at` | timestamptz | last keep-alive ping |
+Access is set in `firestore.rules`: anyone reads, only allowlisted admins write. Deploy rules with `npx firebase-tools deploy --only firestore:rules` (replaces the project's rules, so keep other apps' rules in the same file if any appear).
 
 ## Auth
 
-Supabase email/password auth. Login at `/admin/login` calls `supabase.auth.signInWithPassword`. The session is managed by the Supabase client and persisted in `localStorage`.
+Firebase email/password auth. Login at `/admin/login` calls `signInWithEmailAndPassword`; Firebase persists the session in IndexedDB.
 
-`AdminGuard` wraps all `/admin/*` routes. On mount it calls `supabase.auth.getSession()` and subscribes to `onAuthStateChange`. Unauthenticated requests redirect to `/admin/login`; authenticated ones pass through to the admin layout.
+`AdminGuard` wraps all `/admin/*` routes and subscribes to `onAuthStateChanged`. Signed-out visitors redirect to `/admin/login`.
 
-There is no self-serve signup. Admin accounts are created directly in the Supabase dashboard under Authentication → Users.
+Adding an admin:
+1. Firebase console → Authentication → Users → Add user. Copy the **User UID**.
+2. Firestore → `sites/rmmc/admins` → Add document with that UID as the ID and field `email`.
 
-## Supabase keep-alive
-
-Supabase pauses free-tier projects after ~7 days without activity. To prevent that, a Netlify Scheduled Function (`netlify/functions/keep-alive.mjs`) runs daily at 12:00 UTC and calls the `keep_alive()` Postgres function, which updates the timestamp in the `keep_alive` table.
-
-Pings are intentionally irregular: days are grouped into fixed 3-day windows (`WINDOW_DAYS`), and a deterministic hash of the window number picks one day in each to ping. On all other days the function logs `skipped` and exits. That averages ~2.3 pings/week with gaps of 1–5 days (max gap is `2 × WINDOW_DAYS − 1`, so don't raise `WINDOW_DAYS` above 4). Because the pick is deterministic, the expected ping days can be recomputed from the date.
-
-- `keep_alive` has RLS enabled with no policies, so the anon key can't read or write it directly. The only access is through `keep_alive()` (`security definer`, executable by `anon`).
-- Logs: Netlify → Cloud compute → Functions → keep-alive (has a **Run now** button — it returns `skipped` unless today is a ping day).
-- Check last ping: `select pinged_at from keep_alive;` in the Supabase SQL Editor.
-- Test locally: `node --env-file=.env -e "import('./netlify/functions/keep-alive.mjs').then(m => m.default())"`
-
-<details>
-<summary>SQL to recreate (run once in Supabase SQL Editor)</summary>
-
-```sql
-create table if not exists public.keep_alive (
-  id int primary key default 1 check (id = 1),
-  pinged_at timestamptz not null default now()
-);
-
-alter table public.keep_alive enable row level security;
-
-create or replace function public.keep_alive()
-returns timestamptz
-language sql
-security definer
-set search_path = public
-as $$
-  insert into public.keep_alive (id, pinged_at)
-  values (1, now())
-  on conflict (id) do update set pinged_at = excluded.pinged_at
-  returning pinged_at;
-$$;
-
-revoke execute on function public.keep_alive() from public;
-grant execute on function public.keep_alive() to anon;
-```
-
-</details>
+Firebase lets anyone with the web API key sign up, so the `admins` allowlist is what blocks strangers. Turning off sign-up (Authentication → Settings → User actions → Enable create) is extra protection.
 
 ## Environment variables
 
 | variable | value |
 |---|---|
-| `VITE_SUPABASE_URL` | Project URL from Supabase dashboard |
-| `VITE_SUPABASE_ANON_KEY` | Anon/public key from Supabase dashboard |
+| `VITE_FIREBASE_API_KEY` | Firebase web app config `apiKey` |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `VITE_FIREBASE_PROJECT_ID` | `projectId` |
+| `VITE_FIREBASE_APP_ID` | `appId` |
 
-Set in `.env` locally (`op inject -i .env.tpl -o .env`) and in Netlify under Environment variables. Both are also read by the keep-alive function, so their Netlify scope must include Functions.
+Set in `.env` locally (`op inject -i .env.tpl -o .env`) and in Netlify under Environment variables (Builds scope).

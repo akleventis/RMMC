@@ -9,56 +9,33 @@ Member-facing website for the Rancho Maria Men's Club (RMMC), a men's golf club 
 - **React 19** + **Vite 8** — frontend framework and build tool
 - **Tailwind CSS v4** — styling via `@tailwindcss/vite` plugin; no `tailwind.config.js` — design tokens live in `src/index.css` inside the `@theme` block
 - **React Router v7** — client-side routing
-- **Supabase** — Postgres database + email/password auth
+- **Firebase** (project `super-tooper`, Spark plan) — Firestore + email/password auth
 
 ## Environment Variables
 Required in `.env` (not committed):
 ```
-VITE_SUPABASE_URL=...
-VITE_SUPABASE_ANON_KEY=...
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=...
+VITE_FIREBASE_PROJECT_ID=...
+VITE_FIREBASE_APP_ID=...
 ```
-The Supabase client is initialized once in `src/lib/supabase.js` and imported wherever DB or auth access is needed.
+Firebase is initialized once in `src/lib/firebase.js`, which also exports the helpers every page uses: `col`, `ref`, `listOrdered`, `getSetting`, `swapOrder`, `attempt` (resolves to the error or null).
 
-## Supabase Schema
+## Firestore Schema
+The Firebase project is shared with other apps, so all data sits under `sites/rmmc/`. Doc ids are auto-ids (migrated docs keep their Supabase uuid).
 
-### `announcements`
-Board announcements shown on the Home page, ordered by `display_order`.
-| Column | Type | Notes |
+| Collection | Fields | Notes |
 |---|---|---|
-| id | uuid | PK |
-| body | text | Plain text; double newlines render as paragraph breaks |
-| display_order | int | Admin-controlled sort order |
+| `announcements` | `body`, `display_order` | Plain text; double newlines render as paragraph breaks |
+| `schedule` | `event_date`, `event_name`, `display_order`, `completed` | `event_date` free-form (e.g. "Jan 10"); `completed` renders dimmed + strikethrough |
+| `links` | `label`, `url`, `display_order` | Standings page buttons (usually Google Sheets) |
+| `settings/{key}` | `value` | Keys: `announcements_title`, `schedule_title`; written with `setDoc` (upsert) |
+| `admins/{uid}` | `email` | Write allowlist; unreadable from the client |
 
-### `schedule`
-Tournament schedule shown on the Schedule page, ordered by `display_order`.
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid | PK |
-| event_date | text | Free-form string (e.g. "Jan 10") |
-| event_name | text | Tournament/event name |
-| display_order | int | Admin-controlled sort order |
-| completed | bool | If true, row renders dimmed with strikethrough on public view |
-
-### `links`
-External links shown as buttons on the Standings page (typically Google Sheets).
-| Column | Type | Notes |
-|---|---|---|
-| id | uuid | PK |
-| label | text | Button label shown to members |
-| url | text | Google Sheets or other external URL |
-| display_order | int | Admin-controlled sort order |
-
-### `settings`
-Key-value store for configurable site copy. Currently two rows:
-| key | value |
-|---|---|
-| `announcements_title` | Heading shown on the Home/Announcements page |
-| `schedule_title` | Heading shown on the Schedule page |
-
-`AdminAnnouncements` uses `upsert` for the title; `AdminSchedule` uses `update`.
+`firestore.rules`: public read, writes only for uids in `admins`. Firebase allows self-signup with the web key, so never loosen rules to `request.auth != null`.
 
 ## Auth
-Supabase email/password auth. No sign-up flow — admin accounts are created directly in the Supabase dashboard. `AdminGuard` (`src/components/AdminGuard.jsx`) wraps all `/admin/*` routes and redirects unauthenticated visitors to `/admin/login`. It subscribes to `onAuthStateChange` so sessions stay in sync if a tab is left open.
+Firebase email/password auth. No sign-up flow in the app: admins are added in the Firebase console (Auth user + `admins/{uid}` doc, see README). `AdminGuard` (`src/components/AdminGuard.jsx`) wraps all `/admin/*` routes, subscribes to `onAuthStateChanged`, and redirects signed-out visitors to `/admin/login`.
 
 ## Public Routes
 
@@ -82,7 +59,7 @@ All under `/admin/*`, protected by `AdminGuard`. The admin panel uses its own `A
 | `/admin/standings` | `AdminStandings` | Add/edit/delete standings links; explicit Save button per link |
 
 ### Shared Admin Patterns
-- **Reorder:** ▲/▼ buttons swap `display_order` between adjacent rows with two sequential Supabase updates.
+- **Reorder:** ▲/▼ buttons swap `display_order` between adjacent rows in one batched write (`swapOrder`).
 - **Flash messages:** `StatusMsg` component shows success/error for 5 s, managed by a `useRef`-based debounce timer.
 - **Refresh trigger:** A `tick` state integer increments to re-run the `useEffect` data fetch — no mutation-based optimistic updates.
 
@@ -90,7 +67,7 @@ All under `/admin/*`, protected by `AdminGuard`. The admin panel uses its own `A
 ```
 src/
   lib/
-    supabase.js              # Supabase client
+    firebase.js              # Firebase app, auth, Firestore helpers
   assets/
     rm_logo.png              # Club logo (used in SiteNav)
   components/
@@ -112,6 +89,7 @@ src/
   App.jsx                    # Route tree + PublicLayout
   index.css                  # Tailwind @import + @theme tokens + base styles
   main.jsx                   # React root
+firestore.rules              # Firestore security rules (deploy: npx firebase-tools deploy --only firestore:rules)
 ```
 
 ## Design Tokens

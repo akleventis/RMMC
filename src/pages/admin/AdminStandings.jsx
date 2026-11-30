@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { addDoc, deleteDoc, updateDoc } from 'firebase/firestore'
+import { attempt, col, listOrdered, ref, swapOrder } from '../../lib/firebase'
 import StatusMsg from '../../components/StatusMsg'
 
 export default function AdminStandings() {
@@ -14,12 +15,11 @@ export default function AdminStandings() {
 
   useEffect(() => {
     let cancelled = false
-    supabase.from('links').select('*').order('display_order').then(({ data }) => {
+    listOrdered('links').then((rows) => {
       if (cancelled) return
-      const rows = data ?? []
       setLinks(rows)
       setSaved(Object.fromEntries(rows.map((l) => [l.id, { label: l.label, url: l.url }])))
-    })
+    }, () => {})
     return () => { cancelled = true }
   }, [tick])
 
@@ -41,10 +41,7 @@ export default function AdminStandings() {
   async function handleSave(id) {
     const link = links.find((l) => l.id === id)
     setSaving(id)
-    const { error } = await supabase
-      .from('links')
-      .update({ label: link.label, url: link.url })
-      .eq('id', id)
+    const error = await attempt(updateDoc(ref('links', id), { label: link.label, url: link.url }))
     setSaving(null)
     if (error) {
       flash('error', 'Error saving — try again.')
@@ -56,16 +53,14 @@ export default function AdminStandings() {
 
   async function handleAdd() {
     const maxOrder = links.length ? Math.max(...links.map((l) => l.display_order)) : 0
-    const { error } = await supabase
-      .from('links')
-      .insert({ label: '', url: '', display_order: maxOrder + 1 })
+    const error = await attempt(addDoc(col('links'), { label: '', url: '', display_order: maxOrder + 1 }))
     if (error) flash('error', 'Error adding link — try again.')
     else refresh()
   }
 
   async function handleDelete(id) {
     if (!window.confirm('Are you sure you want to delete this link?')) return
-    const { error } = await supabase.from('links').delete().eq('id', id)
+    const error = await attempt(deleteDoc(ref('links', id)))
     if (error) flash('error', 'Error deleting — try again.')
     else { flash('success', 'Link deleted.'); refresh() }
   }
@@ -76,8 +71,8 @@ export default function AdminStandings() {
     if (swapIdx < 0 || swapIdx >= links.length) return
     const a = links[idx]
     const b = links[swapIdx]
-    await supabase.from('links').update({ display_order: b.display_order }).eq('id', a.id)
-    await supabase.from('links').update({ display_order: a.display_order }).eq('id', b.id)
+    const error = await attempt(swapOrder('links', a, b))
+    if (error) flash('error', 'Error reordering — try again.')
     refresh()
   }
 

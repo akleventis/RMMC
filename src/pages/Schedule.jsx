@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { getSetting, listOrdered } from '../lib/firebase'
 import ScheduleTable from '../components/ScheduleTable'
 
 export default function Schedule() {
@@ -8,14 +8,12 @@ export default function Schedule() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.all([
-      supabase.from('settings').select('value').eq('key', 'schedule_title').single(),
-      supabase.from('schedule').select('*').order('display_order'),
-    ]).then(([{ data: t }, { data: s }]) => {
-      if (t?.value) setTitle(t.value)
-      setRows(s ?? [])
-      setLoading(false)
-    })
+    Promise.all([getSetting('schedule_title'), listOrdered('schedule')])
+      .then(([t, s]) => {
+        if (t) setTitle(t)
+        setRows(s)
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   return (

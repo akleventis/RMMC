@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
-import { supabase } from '../../lib/supabase'
+import { addDoc, deleteDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { attempt, col, getSetting, listOrdered, ref, swapOrder } from '../../lib/firebase'
 import StatusMsg from '../../components/StatusMsg'
 
 export default function AdminSchedule() {
@@ -15,15 +16,12 @@ export default function AdminSchedule() {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([
-      supabase.from('settings').select('value').eq('key', 'schedule_title').single(),
-      supabase.from('schedule').select('*').order('display_order'),
-    ]).then(([{ data: t }, { data: s }]) => {
+    Promise.all([getSetting('schedule_title'), listOrdered('schedule')]).then(([t, s]) => {
       if (!cancelled) {
-        if (t?.value) setTitle(t.value)
-        setRows(s ?? [])
+        if (t) setTitle(t)
+        setRows(s)
       }
-    })
+    }, () => {})
     return () => { cancelled = true }
   }, [tick])
 
@@ -37,7 +35,7 @@ export default function AdminSchedule() {
     setTitle(value)
     clearTimeout(titleTimer.current)
     titleTimer.current = setTimeout(async () => {
-      const { error } = await supabase.from('settings').update({ value }).eq('key', 'schedule_title')
+      const error = await attempt(setDoc(ref('settings', 'schedule_title'), { value }))
       if (error) flash('error', 'Error saving title — try again.')
       else flash('success', 'Saved!')
     }, 800)
@@ -51,25 +49,26 @@ export default function AdminSchedule() {
 
   async function autoSave(id, field, value) {
     const saveValue = value === '' ? null : value
-    const { error } = await supabase.from('schedule').update({ [field]: saveValue }).eq('id', id)
+    const error = await attempt(updateDoc(ref('schedule', id), { [field]: saveValue }))
     if (error) flash('error', 'Error saving — try again.')
     else flash('success', 'Saved!')
   }
 
   async function handleAddRow() {
     const maxOrder = rows.length ? Math.max(...rows.map((r) => r.display_order)) : 0
-    const { error } = await supabase.from('schedule').insert({
+    const error = await attempt(addDoc(col('schedule'), {
       event_date: '',
       event_name: '',
+      completed: false,
       display_order: maxOrder + 1,
-    })
+    }))
     if (error) flash('error', 'Error adding row — try again.')
     else refresh()
   }
 
   async function handleDelete(id) {
     if (!window.confirm('Are you sure you want to delete this row?')) return
-    const { error } = await supabase.from('schedule').delete().eq('id', id)
+    const error = await attempt(deleteDoc(ref('schedule', id)))
     if (error) flash('error', 'Error deleting — try again.')
     else { flash('success', 'Row deleted.'); refresh() }
   }
@@ -80,8 +79,8 @@ export default function AdminSchedule() {
     if (swapIdx < 0 || swapIdx >= rows.length) return
     const a = rows[idx]
     const b = rows[swapIdx]
-    await supabase.from('schedule').update({ display_order: b.display_order }).eq('id', a.id)
-    await supabase.from('schedule').update({ display_order: a.display_order }).eq('id', b.id)
+    const error = await attempt(swapOrder('schedule', a, b))
+    if (error) flash('error', 'Error reordering — try again.')
     refresh()
   }
 
