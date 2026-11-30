@@ -1,29 +1,31 @@
 import { useEffect, useState } from 'react'
-import { getSetting, listOrdered } from '../lib/firebase'
+import { listOrdered } from '../lib/firebase'
+import { defaultYear, scheduleYears } from '../lib/years'
 import ScheduleTable from '../components/ScheduleTable'
+import YearTabs from '../components/YearTabs'
 
 export default function Schedule() {
+  const [year, setYear] = useState(defaultYear)
   const [rows, setRows] = useState([])
-  const [title, setTitle] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.all([getSetting('schedule_title'), listOrdered('schedule')])
-      .then(([t, s]) => {
-        if (t) setTitle(t)
-        setRows(s)
-      })
+    listOrdered('schedule')
+      .then(setRows, () => {})
       .finally(() => setLoading(false))
   }, [])
+
+  const yearRows = rows.filter((r) => r.year === year)
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
       <div className="mb-8">
         <h1 className="font-serif text-3xl sm:text-5xl text-green tracking-tight leading-tight mb-3">
-          {title}
+          Tournament Schedule
         </h1>
         <div className="h-[3px] w-14 bg-gold rounded-full" />
       </div>
+      <YearTabs years={scheduleYears} value={year} onChange={setYear} />
       {loading ? (
         <div className="flex flex-col gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
@@ -31,7 +33,7 @@ export default function Schedule() {
           ))}
         </div>
       ) : (
-        <ScheduleTable rows={rows} />
+        yearRows.length ? <ScheduleTable rows={yearRows} /> : <p className="text-muted text-sm">No events scheduled yet.</p>
       )}
     </div>
   )

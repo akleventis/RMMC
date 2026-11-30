@@ -1,44 +1,32 @@
 import { useEffect, useState, useRef } from 'react'
-import { addDoc, deleteDoc, setDoc, updateDoc } from 'firebase/firestore'
-import { attempt, col, getSetting, listOrdered, ref, swapOrder } from '../../lib/firebase'
+import { addDoc, deleteDoc, updateDoc } from 'firebase/firestore'
+import { attempt, col, listOrdered, ref, swapOrder } from '../../lib/firebase'
+import { defaultYear, scheduleYears } from '../../lib/years'
 import StatusMsg from '../../components/StatusMsg'
+import YearTabs from '../../components/YearTabs'
 
 export default function AdminSchedule() {
+  const [year, setYear] = useState(defaultYear)
   const [rows, setRows] = useState([])
-  const [title, setTitle] = useState('')
   const [status, setStatus] = useState(null)
   const [tick, setTick] = useState(0)
   const saveTimers = useRef({})
-  const titleTimer = useRef(null)
   const flashTimer = useRef(null)
 
   const refresh = () => setTick((t) => t + 1)
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([getSetting('schedule_title'), listOrdered('schedule')]).then(([t, s]) => {
-      if (!cancelled) {
-        if (t) setTitle(t)
-        setRows(s)
-      }
+    listOrdered('schedule').then((s) => {
+      if (!cancelled) setRows(s.filter((r) => r.year === year))
     }, () => {})
     return () => { cancelled = true }
-  }, [tick])
+  }, [tick, year])
 
   function flash(type, text) {
     clearTimeout(flashTimer.current)
     setStatus({ type, text })
     flashTimer.current = setTimeout(() => setStatus(null), 5000)
-  }
-
-  function handleTitleChange(value) {
-    setTitle(value)
-    clearTimeout(titleTimer.current)
-    titleTimer.current = setTimeout(async () => {
-      const error = await attempt(setDoc(ref('settings', 'schedule_title'), { value }))
-      if (error) flash('error', 'Error saving title — try again.')
-      else flash('success', 'Saved!')
-    }, 800)
   }
 
   function handleChange(id, field, value) {
@@ -60,6 +48,7 @@ export default function AdminSchedule() {
       event_date: '',
       event_name: '',
       completed: false,
+      year,
       display_order: maxOrder + 1,
     }))
     if (error) flash('error', 'Error adding row — try again.')
@@ -91,12 +80,7 @@ export default function AdminSchedule() {
       </h2>
       <p className="font-sans text-sm text-muted mb-4">Click any field to edit. Changes save automatically.</p>
 
-      <div className="mb-6">
-        <label className="block font-sans text-xs text-muted mb-1">Page Title</label>
-        <input value={title} onChange={(e) => handleTitleChange(e.target.value)}
-          placeholder="e.g. 2026 Tournament Schedule"
-          className="w-full border border-gray-200 rounded-lg px-3 py-2.5 font-sans text-base focus:outline-none focus:border-green" />
-      </div>
+      <YearTabs years={scheduleYears} value={year} onChange={setYear} />
 
       <StatusMsg msg={status} />
 

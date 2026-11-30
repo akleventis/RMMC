@@ -27,9 +27,9 @@ The Firebase project is shared with other apps, so all data sits under `sites/rm
 | Collection | Fields | Notes |
 |---|---|---|
 | `announcements` | `body`, `display_order` | Plain text; double newlines render as paragraph breaks |
-| `schedule` | `event_date`, `event_name`, `display_order`, `completed` | `event_date` free-form (e.g. "Jan 10"); `completed` renders dimmed + strikethrough |
+| `schedule` | `event_date`, `event_name`, `display_order`, `completed`, `year` | `event_date` free-form (e.g. "Jan 10"); `completed` renders dimmed + strikethrough; `year` (number) picks the tab |
 | `links` | `label`, `url`, `display_order` | Standings page buttons (usually Google Sheets) |
-| `settings/{key}` | `value` | Keys: `announcements_title`, `schedule_title`; written with `setDoc` (upsert) |
+| `settings/{key}` | `value` | Key: `announcements_title`; written with `setDoc` (upsert) |
 | `admins/{uid}` | `email` | Write allowlist; unreadable from the client |
 
 `firestore.rules`: public read, writes only for uids in `admins`. Firebase allows self-signup with the web key, so never loosen rules to `request.auth != null`.
@@ -42,7 +42,7 @@ Firebase email/password auth. No sign-up flow in the app: admins are added in th
 | Route | Component | Data |
 |---|---|---|
 | `/` | `Home` | `settings[announcements_title]`, `announcements` |
-| `/schedule` | `Schedule` | `settings[schedule_title]`, `schedule` |
+| `/schedule` | `Schedule` | `schedule`; heading fixed to "Tournament Schedule", year tabs (current + next, `src/lib/years.js`; defaults to next year from Dec 13) |
 | `/standings` | `Standings` | `links` |
 
 All public routes render inside `PublicLayout` in `App.jsx`, which wraps children with `<SiteNav />`.
@@ -55,7 +55,7 @@ All under `/admin/*`, protected by `AdminGuard`. The admin panel uses its own `A
 |---|---|---|
 | `/admin/login` | `Login` | Email/password sign-in |
 | `/admin/announcements` | `AdminAnnouncements` | CRUD announcements; page title edit (auto-saves, 800 ms debounce) |
-| `/admin/schedule` | `AdminSchedule` | Add/edit/delete rows; inline auto-save (800 ms debounce per field); reorder; mark completed |
+| `/admin/schedule` | `AdminSchedule` | Year tabs (current + next year); add/edit/delete rows; inline auto-save (800 ms debounce per field); reorder; mark completed |
 | `/admin/standings` | `AdminStandings` | Add/edit/delete standings links; explicit Save button per link |
 
 ### Shared Admin Patterns
@@ -76,6 +76,7 @@ src/
     AnnouncementCard.jsx     # Single announcement (paragraph-aware renderer)
     ScheduleTable.jsx        # Schedule — table on desktop, cards on mobile
     StatusMsg.jsx            # Admin flash message (success / error)
+    YearTabs.jsx             # Year pill tabs (Schedule + AdminSchedule)
   pages/
     Home.jsx                 # Announcements page
     Schedule.jsx             # Schedule page
