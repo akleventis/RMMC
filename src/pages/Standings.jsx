@@ -20,11 +20,11 @@ export default function Standings() {
             <li key={link.id}>
               <a
                 href={link.url}
-                className="flex items-center gap-4 px-5 sm:px-6 py-5 text-[17px] font-medium text-ink no-underline hover:bg-white/60 active:bg-white/80 transition-colors"
+                className="group flex items-center gap-3 px-5 sm:px-6 py-5 text-[17px] font-medium text-green hover:bg-white/60 active:bg-white/80 transition-colors"
               >
-                <span className="flex-1">{link.label}</span>
-                <svg className="w-5 h-5 shrink-0 text-ink/30" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                <span className="underline decoration-green/35 underline-offset-4 group-hover:decoration-green">{link.label}</span>
+                <svg className="w-4 h-4 shrink-0 text-green/70" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M9 7h8v8" />
                 </svg>
               </a>
             </li>
