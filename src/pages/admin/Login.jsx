@@ -36,7 +36,7 @@ export default function Login() {
         <Link to="/" className="font-sans text-sm text-muted hover:text-green transition-colors no-underline block mb-5">
           ← Return to Website
         </Link>
-        <h1 className="text-[28px] font-bold tracking-tight text-ink mb-1">RMMC Admin</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink mb-1">RMMC Admin</h1>
         <p className="font-sans text-muted text-base mb-7">Sign in to manage content</p>
 
         {error && (
