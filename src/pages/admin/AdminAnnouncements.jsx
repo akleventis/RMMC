@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { addDoc, deleteDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { attempt, col, getSetting, listOrdered, ref, swapOrder } from '../../lib/firebase'
 import StatusMsg from '../../components/StatusMsg'
 
 const emptyForm = { body: '' }
@@ -19,15 +20,12 @@ export default function AdminAnnouncements() {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([
-      supabase.from('settings').select('value').eq('key', 'announcements_title').single(),
-      supabase.from('announcements').select('*').order('display_order'),
-    ]).then(([{ data: t }, { data: a }]) => {
+    Promise.all([getSetting('announcements_title'), listOrdered('announcements')]).then(([t, a]) => {
       if (!cancelled) {
-        setPageTitle(t?.value ?? 'From The Board Members')
-        setItems(a ?? [])
+        setPageTitle(t ?? 'From The Board Members')
+        setItems(a)
       }
-    })
+    }, () => {})
     return () => { cancelled = true }
   }, [tick])
 
@@ -41,9 +39,7 @@ export default function AdminAnnouncements() {
     setPageTitle(value)
     clearTimeout(titleTimer.current)
     titleTimer.current = setTimeout(async () => {
-      const { error } = await supabase
-        .from('settings')
-        .upsert({ key: 'announcements_title', value })
+      const error = await attempt(setDoc(ref('settings', 'announcements_title'), { value }))
       if (error) flash('error', 'Error saving title — try again.')
       else flash('success', 'Page title saved!')
     }, 800)
@@ -66,15 +62,10 @@ export default function AdminAnnouncements() {
     const maxOrder = items.length ? Math.max(...items.map((i) => i.display_order)) : 0
 
     if (editing) {
-      const { error } = await supabase
-        .from('announcements')
-        .update({ body: form.body })
-        .eq('id', editing)
+      const error = await attempt(updateDoc(ref('announcements', editing), { body: form.body }))
       if (error) return flash('error', 'Error saving — try again.')
     } else {
-      const { error } = await supabase
-        .from('announcements')
-        .insert({ body: form.body, display_order: maxOrder + 1 })
+      const error = await attempt(addDoc(col('announcements'), { body: form.body, display_order: maxOrder + 1 }))
       if (error) return flash('error', 'Error saving — try again.')
     }
 
@@ -85,7 +76,7 @@ export default function AdminAnnouncements() {
 
   async function handleDelete(id) {
     if (!window.confirm('Are you sure you want to delete this announcement?')) return
-    const { error } = await supabase.from('announcements').delete().eq('id', id)
+    const error = await attempt(deleteDoc(ref('announcements', id)))
     if (error) return flash('error', 'Error deleting — try again.')
     flash('success', 'Announcement deleted.')
     refresh()
@@ -97,8 +88,8 @@ export default function AdminAnnouncements() {
     if (swapIdx < 0 || swapIdx >= items.length) return
     const a = items[idx]
     const b = items[swapIdx]
-    await supabase.from('announcements').update({ display_order: b.display_order }).eq('id', a.id)
-    await supabase.from('announcements').update({ display_order: a.display_order }).eq('id', b.id)
+    const error = await attempt(swapOrder('announcements', a, b))
+    if (error) flash('error', 'Error reordering — try again.')
     refresh()
   }
 

@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { listOrdered } from '../lib/firebase'
 
 export default function Standings() {
   const [links, setLinks] = useState([])
 
   useEffect(() => {
-    supabase
-      .from('links')
-      .select('*')
-      .order('display_order')
-      .then(({ data }) => setLinks(data ?? []))
+    listOrdered('links').then(setLinks, () => {})
   }, [])
 
   return (

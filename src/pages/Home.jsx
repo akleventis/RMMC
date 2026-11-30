@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { getSetting, listOrdered } from '../lib/firebase'
 import AnnouncementCard from '../components/AnnouncementCard'
 
 export default function Home() {
@@ -8,14 +8,12 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    Promise.all([
-      supabase.from('settings').select('value').eq('key', 'announcements_title').single(),
-      supabase.from('announcements').select('*').order('display_order'),
-    ]).then(([{ data: t }, { data: a }]) => {
-      if (t?.value) setTitle(t.value)
-      setAnnouncements(a ?? [])
-      setLoading(false)
-    })
+    Promise.all([getSetting('announcements_title'), listOrdered('announcements')])
+      .then(([t, a]) => {
+        if (t) setTitle(t)
+        setAnnouncements(a)
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   return (
