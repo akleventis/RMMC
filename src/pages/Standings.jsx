@@ -10,7 +10,7 @@ export default function Standings() {
   }, [])
 
   return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14">
+    <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-8">
       <PageHeader title="Resources" />
       {links.length === 0 ? (
         <p className="glass rounded-3xl px-6 py-10 text-center text-muted">No resources have been added yet.</p>

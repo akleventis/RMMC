@@ -18,7 +18,7 @@ export default function Home() {
   }, [])
 
   return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14">
+    <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-8">
       <PageHeader title={title} />
       {loading ? (
         <div className="flex flex-col gap-5">

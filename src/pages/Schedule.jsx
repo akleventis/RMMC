@@ -19,7 +19,7 @@ export default function Schedule() {
   const yearRows = rows.filter((r) => r.year === year)
 
   return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14">
+    <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-8">
       <PageHeader title="Tournament Schedule" />
       <YearTabs years={scheduleYears} value={year} onChange={setYear} />
       {loading ? (
