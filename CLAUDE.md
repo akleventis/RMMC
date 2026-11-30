@@ -49,7 +49,7 @@ All public routes render inside `PublicLayout` in `App.jsx`, which wraps childre
 
 ## Admin Routes
 
-All under `/admin/*`, protected by `AdminGuard`. The admin panel uses its own `AdminLayout` — a dark `gray-900` nav separate from the public `SiteNav`.
+All under `/admin/*`, protected by `AdminGuard`. The admin panel uses its own `AdminLayout` — a glass pill nav (dark active pill) separate from the public `SiteNav`.
 
 | Route | Component | What it does |
 |---|---|---|
@@ -76,7 +76,8 @@ src/
     AnnouncementCard.jsx     # Single announcement (paragraph-aware renderer)
     ScheduleTable.jsx        # Schedule — table on desktop, cards on mobile
     StatusMsg.jsx            # Admin flash message (success / error)
-    YearTabs.jsx             # Year pill tabs (Schedule + AdminSchedule)
+    YearTabs.jsx             # Segmented year control (Schedule + AdminSchedule)
+    PageHeader.jsx           # Large page title for public pages
   pages/
     Home.jsx                 # Announcements page
     Schedule.jsx             # Schedule page
@@ -98,14 +99,20 @@ Defined in `src/index.css` `@theme` and used as Tailwind utility classes through
 
 | Token | Value | Usage |
 |---|---|---|
-| `green` | `#1a5c38` | Primary brand — nav, headings, buttons |
+| `green` | `#1a5c38` | Primary brand — active nav pill, dates, buttons |
 | `green-light` | `#2d7a50` | Button/link hover state |
-| `gold` | `#c9a84c` | Accent — decorative lines, borders, logo text |
-| `cream` | `#f8f6f1` | Page background |
+| `gold` | `#c9a84c` | Accent — focus rings, background tint |
+| `ink` | `#1d1d1f` | Body text and headings |
 | `card` | `#ffffff` | Card/surface background |
 | `muted` | `#6b7280` | Secondary/helper text |
 | `danger` | `#c0392b` | Delete buttons |
 | `danger-dark` | `#a93226` | Delete button hover |
+
+Style is Apple "liquid glass", kept simple for older members: system font (SF on Apple), 17px base text, big tap targets, high-contrast ink text.
+- `glass` (custom `@utility` in `index.css`): frosted white surface for nav, cards and lists; falls back to solid white under `prefers-reduced-transparency`
+- Page background is a fixed soft green/gold gradient on `body` (glass needs something to blur)
+- Lists (schedule, resources) are one grouped glass card with hairline dividers, not separate cards
+- Every public page title goes through `PageHeader`
 
 ## Deployment
 - **Platform:** Netlify

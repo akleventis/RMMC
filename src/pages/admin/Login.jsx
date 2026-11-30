@@ -31,16 +31,16 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-green flex items-center justify-center px-4">
-      <div className="bg-white rounded-xl shadow-2xl px-8 py-10 w-full max-w-sm">
+    <div className="min-h-screen flex items-center justify-center px-4">
+      <div className="glass rounded-[28px] px-7 sm:px-8 py-9 w-full max-w-sm">
         <Link to="/" className="font-sans text-sm text-muted hover:text-green transition-colors no-underline block mb-5">
           ← Return to Website
         </Link>
-        <h1 className="font-serif text-green text-2xl mb-1">RMMC Admin</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink mb-1">RMMC Admin</h1>
         <p className="font-sans text-muted text-base mb-7">Sign in to manage content</p>
 
         {error && (
-          <div className="bg-red-100 text-red-800 text-base font-sans px-4 py-3 rounded mb-5">
+          <div className="bg-danger/10 text-danger text-base font-medium px-4 py-3 rounded-2xl mb-5">
             {error}
           </div>
         )}
@@ -55,7 +55,7 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 font-sans text-base focus:outline-none focus:border-green"
+              className="w-full bg-white/80 border border-black/10 rounded-xl px-4 py-3 text-[17px] focus:outline-none focus:border-green focus:ring-4 focus:ring-green/15 transition"
             />
           </div>
           <div>
@@ -68,12 +68,12 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full border border-gray-300 rounded-lg px-4 py-3 font-sans text-base focus:outline-none focus:border-green pr-20"
+                className="w-full bg-white/80 border border-black/10 rounded-xl px-4 py-3 text-[17px] focus:outline-none focus:border-green focus:ring-4 focus:ring-green/15 transition pr-20"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 font-sans text-sm text-muted hover:text-gray-700"
+                className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-[15px] font-medium text-green hover:text-green-light"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
@@ -82,7 +82,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="bg-green hover:bg-green-light text-white font-sans text-base py-3 rounded-lg mt-1 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className="cursor-pointer bg-green hover:bg-green-light text-white text-[17px] font-semibold py-3.5 rounded-full mt-1 shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? 'Signing in…' : 'Sign In'}
           </button>

@@ -1,28 +1,29 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
+const links = [
+  { to: '/admin/announcements', label: 'Announcements' },
+  { to: '/admin/schedule', label: 'Schedule' },
+  { to: '/admin/standings', label: 'Resources' },
+]
+
 export default function AdminLayout() {
   const linkClass = ({ isActive }) =>
-    `font-sans text-sm py-1 border-b-2 transition-colors no-underline whitespace-nowrap ${
-      isActive
-        ? 'text-white border-gold'
-        : 'text-white/70 border-transparent hover:text-white hover:border-gold'
+    `px-3 sm:px-4 py-2 rounded-full text-[15px] font-medium no-underline whitespace-nowrap transition-colors ${
+      isActive ? 'bg-ink text-white shadow-sm' : 'text-ink/75 hover:text-ink hover:bg-black/5'
     }`
 
   return (
-    <div className="min-h-screen bg-cream">
-      <nav className="bg-gray-900 px-4 sm:px-8">
-        <div className="flex items-center gap-5 sm:gap-8 h-12 overflow-x-auto border-b border-white/10">
-          <span className="text-gold font-bold text-sm tracking-widest font-sans shrink-0">
-            RMMC ADMIN
-          </span>
-          <NavLink to="/" className="font-sans text-xs text-white/50 hover:text-white/80 transition-colors no-underline whitespace-nowrap">
-            ← Return to Website
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-20 px-3 sm:px-6 pt-3">
+        <nav className="glass max-w-5xl mx-auto rounded-[28px] sm:rounded-full flex flex-wrap items-center gap-1 p-2">
+          <NavLink to="/" className="w-full sm:w-auto px-3 py-2 text-[15px] font-medium text-green hover:text-green-light no-underline whitespace-nowrap transition-colors">
+            ← Back to site
           </NavLink>
-          <NavLink to="/admin/announcements" className={linkClass}>Announcements</NavLink>
-          <NavLink to="/admin/schedule" className={linkClass}>Schedule</NavLink>
-          <NavLink to="/admin/standings" className={linkClass}>Resources</NavLink>
-        </div>
-      </nav>
+          {links.map((l) => (
+            <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>
+          ))}
+        </nav>
+      </header>
       <main>
         <Outlet />
       </main>

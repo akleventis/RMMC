@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getSetting, listOrdered } from '../lib/firebase'
 import AnnouncementCard from '../components/AnnouncementCard'
+import PageHeader from '../components/PageHeader'
 
 export default function Home() {
   const [title, setTitle] = useState('')
@@ -17,17 +18,12 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
-      <div className="mb-8">
-        <h1 className="font-serif text-3xl sm:text-5xl text-green tracking-tight leading-tight mb-3">
-          {title}
-        </h1>
-        <div className="h-[3px] w-14 bg-gold rounded-full" />
-      </div>
+    <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-16 sm:pt-8">
+      <PageHeader title={title} />
       {loading ? (
         <div className="flex flex-col gap-5">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-card rounded-xl h-24 animate-pulse opacity-60" />
+            <div key={i} className="glass rounded-3xl h-28 animate-pulse" />
           ))}
         </div>
       ) : (
@@ -37,6 +33,6 @@ export default function Home() {
           ))}
         </div>
       )}
-    </div>
+    </main>
   )
 }

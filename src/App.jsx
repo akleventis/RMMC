@@ -14,7 +14,7 @@ import AdminStandings from './pages/admin/AdminStandings'
 
 function PublicLayout({ children }) {
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen">
       <SiteNav />
       {children}
     </div>
