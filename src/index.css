@@ -8,17 +8,35 @@
   --color-green:       #1a5c38;
   --color-green-light: #2d7a50;
   --color-gold:        #c9a84c;
-  --color-cream:       #f8f6f1;
+  --color-ink:         #1d1d1f;
   --color-card:        #ffffff;
   --color-muted:       #6b7280;
   --color-danger:      #c0392b;
   --color-danger-dark: #a93226;
 
-  --font-serif: 'Playfair Display', Georgia, serif;
-  --font-sans:  'Inter', system-ui, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  --radius-card: 0.75rem;
   --breakpoint-xs: 23rem;
+}
+
+/* frosted glass surface, apple liquid glass style */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 32px rgb(26 92 56 / 0.08);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background-color: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 html {
@@ -28,13 +46,20 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-cream);
+  font-size: 17px;
+  color: var(--color-ink);
   min-height: 100%;
   overflow-y: auto;
   -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(900px 600px at 0% -10%, rgb(45 122 80 / 0.22), transparent 60%),
+    radial-gradient(800px 500px at 100% 0%, rgb(201 168 76 / 0.22), transparent 60%),
+    radial-gradient(900px 700px at 50% 110%, rgb(45 122 80 / 0.14), transparent 60%),
+    #f4f4ef;
+  background-attachment: fixed;
 }
 
 *:focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 3px solid var(--color-gold);
   outline-offset: 2px;
 }

@@ -129,7 +129,7 @@ export default function AdminAnnouncements() {
               onChange={(e) => setForm({ ...form, body: e.target.value })}
               rows={6}
               placeholder="Type the announcement here…"
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 font-serif text-base resize-y focus:outline-none focus:border-green"
+              className="w-full border border-gray-300 rounded-lg px-4 py-3 font-sans text-base resize-y focus:outline-none focus:border-green"
             />
           </div>
           <div className="flex gap-3">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listOrdered } from '../lib/firebase'
+import PageHeader from '../components/PageHeader'
 
 export default function Standings() {
   const [links, setLinks] = useState([])
@@ -9,28 +10,27 @@ export default function Standings() {
   }, [])
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
-      <div className="mb-8">
-        <h1 className="font-serif text-3xl sm:text-5xl text-green tracking-tight leading-tight mb-3">
-          Resources
-        </h1>
-        <div className="h-[3px] w-14 bg-gold rounded-full" />
-      </div>
-      <div className="bg-card rounded-xl shadow-sm p-8 sm:p-12 flex flex-col items-center gap-3">
-        {links.length === 0 ? (
-          <p className="text-muted text-sm">No resources have been added yet.</p>
-        ) : (
-          links.map((link) => (
-            <a
-              key={link.id}
-              href={link.url}
-className="w-full max-w-xs text-center bg-green hover:bg-green-light text-white font-sans text-sm sm:text-base px-5 py-3 rounded-xl transition-all duration-200 hover:-translate-y-px hover:shadow-lg no-underline"
-            >
-              {link.label}
-            </a>
-          ))
-        )}
-      </div>
-    </div>
+    <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14">
+      <PageHeader title="Resources" />
+      {links.length === 0 ? (
+        <p className="glass rounded-3xl px-6 py-10 text-center text-muted">No resources have been added yet.</p>
+      ) : (
+        <ul className="glass rounded-3xl overflow-hidden divide-y divide-black/[0.06]">
+          {links.map((link) => (
+            <li key={link.id}>
+              <a
+                href={link.url}
+                className="flex items-center gap-4 px-5 sm:px-6 py-5 text-[17px] font-medium text-ink no-underline hover:bg-white/60 active:bg-white/80 transition-colors"
+              >
+                <span className="flex-1">{link.label}</span>
+                <svg className="w-5 h-5 shrink-0 text-ink/30" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
   )
 }
