@@ -5,7 +5,7 @@ export default function YearTabs({ years, value, onChange }) {
         <button
           key={y}
           onClick={() => onChange(y)}
-          className={`font-sans text-sm px-5 py-2 rounded-full border transition-colors ${
+          className={`cursor-pointer font-sans text-sm px-5 py-2 rounded-full border transition-colors ${
             y === value ? 'bg-green text-white border-green' : 'bg-card text-green border-green/30 hover:border-green'
           }`}
         >
