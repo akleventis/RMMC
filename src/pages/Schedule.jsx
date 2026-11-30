@@ -17,7 +17,7 @@ export default function Schedule() {
       .finally(() => setLoading(false))
   }, [])
 
-  const visibleYears = years.filter((y) => y === thisYear || rows.some((r) => r.year === y))
+  const yearRows = rows.filter((r) => r.year === year)
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16">
@@ -27,7 +27,7 @@ export default function Schedule() {
         </h1>
         <div className="h-[3px] w-14 bg-gold rounded-full" />
       </div>
-      {visibleYears.length > 1 && <YearTabs years={visibleYears} value={year} onChange={setYear} />}
+      <YearTabs years={years} value={year} onChange={setYear} />
       {loading ? (
         <div className="flex flex-col gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
@@ -35,7 +35,7 @@ export default function Schedule() {
           ))}
         </div>
       ) : (
-        <ScheduleTable rows={rows.filter((r) => r.year === year)} />
+        yearRows.length ? <ScheduleTable rows={yearRows} /> : <p className="text-muted text-sm">No events scheduled yet.</p>
       )}
     </div>
   )
